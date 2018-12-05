@@ -31,7 +31,9 @@ typedef union {
 
 using namespace PHP;
 
-UOBJECT_DEFINE_RTTI_IMPLEMENTATION(CodePointBreakIterator);
+using icu::UCharCharacterIterator;
+
+UOBJECT_DEFINE_RTTI_IMPLEMENTATION(CodePointBreakIterator)
 
 CodePointBreakIterator::CodePointBreakIterator()
 : BreakIterator(), fCharIter(NULL), lastCodePoint(U_SENTINEL)
