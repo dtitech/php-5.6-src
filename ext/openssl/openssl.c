@@ -3349,7 +3349,10 @@ PHP_FUNCTION(openssl_csr_get_subject)
 
 	array_init(return_value);
 	add_assoc_name_entry(return_value, NULL, subject, use_shortnames TSRMLS_CC);
-	return;
+
+	if (csr_resource == -1) {
+		X509_REQ_free(csr);
+	}
 }
 /* }}} */
 
@@ -3393,6 +3396,11 @@ PHP_FUNCTION(openssl_csr_get_public_key)
 	orig_key = X509_REQ_get_pubkey(csr);
 	tpubkey = php_openssl_extract_public_key(orig_key);
 	EVP_PKEY_free(orig_key);
+
+	if (csr_resource == -1) {
+		/* We need to free the original CSR if it was freshly created */
+		X509_REQ_free(csr);
+	}
 
 	RETVAL_RESOURCE(zend_list_insert(tpubkey, le_key TSRMLS_CC));
 	return;
