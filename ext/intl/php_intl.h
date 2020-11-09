@@ -21,6 +21,7 @@
 #define PHP_INTL_H
 
 #include <php.h>
+#include <stdbool.h>
 
 /* Even if we're included from C++, don't introduce C++ definitions
  * because we were included with extern "C". The effect would be that
