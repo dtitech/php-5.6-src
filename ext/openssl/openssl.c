@@ -3377,7 +3377,7 @@ PHP_FUNCTION(openssl_csr_get_public_key)
 	long csr_resource;
 
 	X509_REQ * csr;
-	EVP_PKEY *tpubkey;
+	EVP_PKEY *orig_key, *tpubkey;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "Z|b", &zcsr, &use_shortnames) == FAILURE) {
 		return;
@@ -3390,7 +3390,9 @@ PHP_FUNCTION(openssl_csr_get_public_key)
 	}
 
 	/* Retrieve the public key from the CSR */
-	tpubkey = php_openssl_extract_public_key(X509_REQ_get_pubkey(csr));
+	orig_key = X509_REQ_get_pubkey(csr);
+	tpubkey = php_openssl_extract_public_key(orig_key);
+	EVP_PKEY_free(orig_key);
 
 	RETVAL_RESOURCE(zend_list_insert(tpubkey, le_key TSRMLS_CC));
 	return;
