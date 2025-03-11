@@ -123,7 +123,7 @@ PHPAPI struct tm *php_gmtime_r(const time_t *const timep, struct tm *p_tm)
 
 #endif /* BEOS */
 
-#if !defined(HAVE_POSIX_READDIR_R)
+#if 0 && !defined(HAVE_POSIX_READDIR_R)
 
 PHPAPI int php_readdir_r(DIR *dirp, struct dirent *entry, 
 		struct dirent **result)

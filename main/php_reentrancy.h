@@ -51,7 +51,7 @@
 
 BEGIN_EXTERN_C()
 
-#if defined(HAVE_POSIX_READDIR_R)
+#if 1 || defined(HAVE_POSIX_READDIR_R)
 #define php_readdir_r readdir_r
 #else
 PHPAPI int php_readdir_r(DIR *dirp, struct dirent *entry,
