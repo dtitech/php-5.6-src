@@ -110,6 +110,7 @@ dnl test whether double cast to long preserves least significant bits
 AC_MSG_CHECKING(whether double cast to long preserves least significant bits)
 
 AC_TRY_RUN([
+#include <stdlib.h>
 #include <limits.h>
 
 int main()
@@ -247,6 +248,7 @@ dnl this also does the logarithmic test for ZEND_MM.
 AC_MSG_CHECKING(for MM alignment and log values)
 
 AC_TRY_RUN([
+#include <stdlib.h>
 #include <stdio.h>
 
 typedef union _mm_align_test {
@@ -341,6 +343,9 @@ AC_MSG_CHECKING(for memory allocation using mmap("/dev/zero"))
 AC_TRY_RUN([
 #include <sys/types.h>
 #include <sys/stat.h>
+#if HAVE_UNISTD_H
+#include <unistd.h>
+#endif
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <stdlib.h>
