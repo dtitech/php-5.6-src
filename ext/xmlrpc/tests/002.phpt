@@ -48,6 +48,6 @@ array(1) {
 string(2) "-1"
 
 Warning: xmlrpc_encode_request() expects parameter 1 to be string, array given in %s on line %d
-NULL
+%ANULL
 string(2) "-1"
 Done

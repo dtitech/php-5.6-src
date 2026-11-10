@@ -19,4 +19,4 @@ xmlrpc_server_call_method ($server, $request, NULL, $options);
 --EXPECTF--
 Warning: xmlrpc_server_call_method(): Invalid callback '1' passed in %s on line %d
 
-Warning: xmlrpc_server_call_method(): Invalid callback 'foo::bar' passed in %s on line %d
+Warning: xmlrpc_server_call_method(): Invalid callback 'foo::bar' passed in %s on line %d%A

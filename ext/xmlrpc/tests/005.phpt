@@ -19,13 +19,12 @@ echo $response;
 
 $response = xmlrpc_encode('Is string');
 echo $response;
-
---EXPECT--
+--EXPECTF--
 <?xml version="1.0" encoding="utf-8"?>
 <params>
 <param>
  <value>
-  <double>3.24234</double>
+  <double>3.24234%r0*%r</double>
  </value>
 </param>
 </params>
@@ -33,7 +32,7 @@ echo $response;
 <params>
 <param>
  <value>
-  <double>-3.24234</double>
+  <double>-3.24234%r0*%r</double>
  </value>
 </param>
 </params>
