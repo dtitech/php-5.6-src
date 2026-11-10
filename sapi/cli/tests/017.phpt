@@ -10,6 +10,10 @@ if (!extension_loaded('readline') || readline_info('done') !== NULL) {
 --FILE--
 <?php
 $php = getenv('TEST_PHP_EXECUTABLE');
+$ini = "-n";
+if (file_exists(ini_get("extension_dir") . "/readline." . PHP_SHLIB_SUFFIX)) {
+	$ini .= " -d extension_dir=" . ini_get("extension_dir") . " -d extension=readline." . PHP_SHLIB_SUFFIX;
+}
 
 $codes = array();
 
@@ -51,7 +55,7 @@ EOT;
 foreach ($codes as $key => $code) {
 	echo "\n--------------\nSnippet no. $key:\n--------------\n";
 	$code = escapeshellarg($code);
-	echo `echo $code | "$php" -a`, "\n";
+	echo `echo $code | "$php" $ini -a`, "\n";
 }
 
 echo "\nDone\n";
@@ -60,7 +64,7 @@ echo "\nDone\n";
 --------------
 Snippet no. 1:
 --------------
-Interactive shell
+Interactive %s
 
 Hello world
 
@@ -68,7 +72,7 @@ Hello world
 --------------
 Snippet no. 2:
 --------------
-Interactive shell
+Interactive %s
 
 multine
 single
@@ -78,7 +82,7 @@ quote
 --------------
 Snippet no. 3:
 --------------
-Interactive shell
+Interactive %s
 
 Here
 comes
@@ -89,7 +93,7 @@ doc
 --------------
 Snippet no. 4:
 --------------
-Interactive shell
+Interactive %s
 
 Done
 
@@ -97,7 +101,7 @@ Done
 --------------
 Snippet no. 5:
 --------------
-Interactive shell
+Interactive %s
 
 
 Parse error: syntax error, unexpected ')' in php shell code on line 1
