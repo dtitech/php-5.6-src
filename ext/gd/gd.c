@@ -1662,6 +1662,13 @@ PHP_FUNCTION(imagetruecolortopalette)
 		php_error_docref(NULL TSRMLS_CC, E_WARNING, "Number of colors has to be greater than zero and no more than %d", INT_MAX);
 		RETURN_FALSE;
 	}
+
+#ifndef HAVE_GD_BUNDLED
+	/* Preserve PHP's historical palette conversion behavior regardless of
+	 * whether the system libgd was built with libimagequant support. */
+	gdImageTrueColorToPaletteSetMethod(im, GD_QUANT_JQUANT, 0);
+#endif
+
 	gdImageTrueColorToPalette(im, dither, (int)ncolors);
 
 	RETURN_TRUE;
