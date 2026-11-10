@@ -12,7 +12,7 @@ $serverCode = <<<'CODE'
     $flags = STREAM_SERVER_BIND|STREAM_SERVER_LISTEN;
     $ctx = stream_context_create(['ssl' => [
         'local_cert' => '%s',
-        'ciphers' => 'DEFAULT:@SECLEVEL=1',
+        'ciphers' => 'DEFAULT:@SECLEVEL=0',
     ]]);
 
     $server = stream_socket_server('tlsv1.0://127.0.0.1:64321', $errno, $errstr, $flags, $ctx);
@@ -29,7 +29,7 @@ $clientCode = <<<'CODE'
     $ctx = stream_context_create(['ssl' => [
         'verify_peer' => false,
         'verify_peer_name' => false,
-        'ciphers' => 'DEFAULT:@SECLEVEL=1',
+        'ciphers' => 'DEFAULT:@SECLEVEL=0',
     ]]);
 
     phpt_wait();

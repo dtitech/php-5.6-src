@@ -3,6 +3,7 @@ Bug #69882: OpenSSL error "key values mismatch" after openssl_pkcs12_read with e
 --SKIPIF--
 <?php
 if (!extension_loaded("openssl")) die("skip");
+if (@openssl_encrypt('', 'rc2-40-cbc', 'key', OPENSSL_RAW_DATA, '12345678') === false) die('skip rc2-40-cbc not available');
 ?>
 --FILE--
 <?php
