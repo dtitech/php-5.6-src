@@ -143,6 +143,7 @@ zend_function_entry enchant_functions[] = {
 	PHP_FALIAS(enchant_dict_add_to_personal, 	enchant_dict_add, 	arginfo_enchant_dict_check)
 	PHP_FE(enchant_dict_add_to_session, 	arginfo_enchant_dict_check)
 	PHP_FE(enchant_dict_is_added, 		arginfo_enchant_dict_check)
+	PHP_FALIAS(enchant_dict_is_in_session, 	enchant_dict_is_added, 	arginfo_enchant_dict_check)
 	PHP_FE(enchant_dict_store_replacement, 	arginfo_enchant_dict_store_replacement)
 	PHP_FE(enchant_dict_get_error, 			arginfo_enchant_broker_free_dict)
 	PHP_FE(enchant_dict_describe, 			arginfo_enchant_broker_free_dict)
