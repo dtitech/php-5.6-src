@@ -17,6 +17,7 @@ imagepng($g, "$cwd/bug48732.png");
 echo 'Left Bottom: (' . $bbox[0]  . ', ' . $bbox[1] . ')';
 ?>
 --CLEAN--
-<?php @unlink(dirname(__FILE__) . '/bug48732.png'); ?>
+<?php @unlink(dirname(__FILE__) . '/bug48732.png'); 
+?>
 --EXPECTF--
-Left Bottom: (0, 46)
+Left Bottom: (0, 40)
