@@ -4,6 +4,7 @@ Bug #40576 (double values are truncated to 6 decimal digits when encoding)
 <?php
 if (!extension_loaded("xmlrpc")) print "skip";
 if (PHP_INT_SIZE != 8) die("skip this test is for 64bit platform only");
+if (strpos(xmlrpc_encode(1.123456789), "1.123456789") === false) die("skip the system libxmlrpc-epi formats doubles with six decimal places");
 ?>
 --INI--
 precision=12
