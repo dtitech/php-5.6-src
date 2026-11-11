@@ -3,6 +3,7 @@ Bug #72482 (Ilegal write/read access caused by gdImageAALine overflow)
 --SKIPIF--
 <?php
 if (!extension_loaded('gd')) die('skip gd extension not available');
+if (!function_exists('imageantialias')) die('skip imageantialias() requires the bundled GD library before PHP 7.2');
 ?>
 --FILE--
 <?php
