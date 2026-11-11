@@ -9,4 +9,5 @@ if (!extension_loaded('bcmath')) die('skip bcmath extension not available');
 print @bcmul("\xB26483605105519922841849335928742092", bcpowmod(2, 65535, -4e-4));
 ?>
 --EXPECT--
-0bc math warning: non-zero scale in modulus
+bc math warning: non-zero scale in modulus
+0
