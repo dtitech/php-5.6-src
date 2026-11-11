@@ -1,7 +1,7 @@
 --TEST--
 Bug #54268 (Double free when destroy_zend_class fails)
 --INI--
-memory_limit=8M
+memory_limit=2M
 --SKIPIF--
 <?php
 $zend_mm_enabled = getenv("USE_ZEND_ALLOC");
