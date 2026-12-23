@@ -28,12 +28,9 @@ if (sizeof ($1))
 
 AC_DEFUN([LIBZEND_BASIC_CHECKS],[
 
-AC_REQUIRE([AC_PROG_YACC])
 AC_REQUIRE([AC_PROG_CC])
 AC_REQUIRE([AC_PROG_CC_C_O])
 AC_REQUIRE([AC_HEADER_STDC])
-
-LIBZEND_BISON_CHECK
 
 dnl Ugly hack to get around a problem with gcc on AIX.
 if test "$CC" = "gcc" -a "$ac_cv_prog_cc_g" = "yes" -a \

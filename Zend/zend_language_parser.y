@@ -1,4 +1,4 @@
-%{
+%require "3.0"
 /*
    +----------------------------------------------------------------------+
    | Zend Engine                                                          |
@@ -27,8 +27,7 @@
  *
  */
 
-#include <string.h>
-#include "zend_compile.h"
+%code top {
 #include "zend.h"
 #include "zend_list.h"
 #include "zend_globals.h"
@@ -39,20 +38,23 @@
 #define yytnamerr zend_yytnamerr
 static YYSIZE_T zend_yytnamerr(char*, const char*);
 
-#define YYERROR_VERBOSE
 #define YYSTYPE znode
-
-%}
-
-%pure_parser
-%expect 3
+}
 
 %code requires {
+#include "zend_compile.h"
+
 #ifdef ZTS
 # define YYPARSE_PARAM tsrm_ls
 # define YYLEX_PARAM tsrm_ls
 #endif
 }
+
+%define api.prefix {zend}
+%define api.pure full
+%define api.value.type {znode}
+%define parse.error verbose
+%expect 3
 
 %token END 0 "end of file"
 %left T_INCLUDE T_INCLUDE_ONCE T_EVAL T_REQUIRE T_REQUIRE_ONCE
