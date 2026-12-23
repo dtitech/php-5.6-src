@@ -29,16 +29,24 @@ VER=$1 ; shift
 old_IFS="$IFS"
 IFS=.
 eval set `bison --version| grep 'GNU Bison' | cut -d ' ' -f 4 | sed -e 's/\./ /'`
-if test "${1}" = "1" -a "${2}" -lt "28"; then
-  echo "You will need bison 1.28 if you want to regenerate the Zend parser (found ${1}.${2}).)"
-  exit 2
+if test "${1}" -lt "3"; then
+    echo "You will need bison 3.0+ if you want to regenerate the Zend parser (found ${1}.${2}).)"
+    exit 2
 fi
 IFS="$old_IFS"
 
-if test "x$PHPROOT" == "x"; then
-    PHPROOT=git@git.php.net:php-src.git;
+if [ -x "$(command -v curl)" ]; then
+    DLCMD="curl"
+elif [ -x "$(command -v wget)" ]; then
+    DLCMD="wget -O -"
+else
+    echo "You need curl or wget to download tag from repository"
+    exit 3
 fi
 
+PHPMAJOR=`echo "$VER" | cut -d. -f1,2`
+PHPREP="php-$PHPMAJOR-src"
+PHPROOT="https://github.com/dtitech/$PHPREP"
 LT_TARGETS='ltconfig ltmain.sh config.guess config.sub'
 
 if echo '\c' | grep -s c >/dev/null 2>&1
@@ -66,8 +74,9 @@ if test -d "$DIRPATH"; then
 fi
 
 # Export PHP
-$ECHO_N "makedist: exporting tag 'php-$VER' from '$PHPROOT'...$ECHO_C"
-git archive --format=tar --remote=$PHPROOT refs/tags/php-$VER --prefix=php-$VER/ | (cd $MY_OLDPWD; tar xvf -) || exit 4
+$ECHO_N "makedist: downloading tag 'php-$VER' from '$PHPROOT'...$ECHO_C"
+$DLCMD $PHPROOT/archive/refs/tags/php-$VER.tar.gz | (cd $MY_OLDPWD; tar xvzf -) || exit 4
+mv $PHPREP-$DIR $DIR
 echo ""
 
 cd $DIR || exit 5
@@ -97,7 +106,7 @@ for i in $LT_TARGETS; do
 done
 
 # removing junk files
-find . -name \*.orig -print0 | xargs -0 rm
+find . -name '*.orig' -delete
 rm -fr autom4te.cache/
 
 # download pear 
@@ -110,26 +119,38 @@ else
 fi
 
 cd $MY_OLDPWD
-$ECHO_N "makedist: making gzipped tar archive...$ECHO_C"
-rm -f $ARCHIVE.gz
-tar cf $ARCHIVE php-$VER || exit 8
-gzip -9 $ARCHIVE || exit 9
-echo ""
+if [ -x "$(command -v gzip)" ]; then
+    $ECHO_N "makedist: making tar.gz archive...$ECHO_C"
+    rm -f $ARCHIVE.gz
+    tar cf $ARCHIVE $DIR || exit 8
+    gzip -9 $ARCHIVE || exit 9
+    echo ""
+else
+    $ECHO_N "makedist: not making tar.gz archive, gzip is not available"
+fi
 
-$ECHO_N "makedist: making bz2zipped tar archive...$ECHO_C"
-rm -f $ARCHIVE.bz2
-tar cf $ARCHIVE php-$VER || exit 10
-bzip2 -9 $ARCHIVE || exit 11
-echo ""
+if [ -x "$(command -v bzip2)" ]; then
+    $ECHO_N "makedist: making tar.bz2 archive...$ECHO_C"
+    rm -f $ARCHIVE.bz2
+    tar cf $ARCHIVE $DIR || exit 10
+    bzip2 -9 $ARCHIVE || exit 11
+    echo ""
+else
+    $ECHO_N "makedist: not making tar.bz2 archive, bzip2 is not available"
+fi
 
-$ECHO_N "makedist: making xz2zipped tar archive...$ECHO_C"
-rm -f $ARCHIVE.xz
-tar cf $ARCHIVE php-$VER || exit 10
-xz -9 $ARCHIVE || exit 12
-echo ""
+if [ -x "$(command -v xz)" ]; then
+    $ECHO_N "makedist: making tar.xz archive...$ECHO_C"
+    rm -f $ARCHIVE.xz
+    tar cf $ARCHIVE $DIR || exit 12
+    xz -9 $ARCHIVE || exit 13
+    echo ""
+else
+    $ECHO_N "makedist: not making tar.xz archive, xz is not available"
+fi
 
 $ECHO_N "makedist: cleaning up...$ECHO_C"
-rm -rf $DIRPATH || exit 13
+rm -rf $DIRPATH || exit 14
 echo ""
 
 exit 0
