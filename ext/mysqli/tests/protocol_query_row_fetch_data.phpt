@@ -1,7 +1,9 @@
 --TEST--
 MySQL protocol - statement row data fetch)
---EXTENSIONS--
-mysqli
+--SKIPIF--
+<?php
+require_once('skipif.inc');
+?>
 --FILE--
 <?php
 require_once 'fake_server.inc';

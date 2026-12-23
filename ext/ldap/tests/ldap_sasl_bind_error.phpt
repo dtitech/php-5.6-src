@@ -39,7 +39,7 @@ bool(false)
 Warning: ldap_sasl_bind(): Unable to bind to server: Invalid DN syntax in %s on line %d
 bool(false)
 
-Warning: ldap_sasl_bind(): Unable to bind to server: Invalid credentials in %s on line %d
+Warning: ldap_sasl_bind(): Unable to bind to server: %s in %s on line %d
 bool(false)
 
 Warning: ldap_sasl_bind(): Unable to bind to server: Invalid credentials in %s on line %d
