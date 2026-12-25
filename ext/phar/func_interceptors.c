@@ -545,7 +545,7 @@ static void phar_fancy_stat(struct stat *stat_sb, int type, zval *return_value T
 		MAKE_LONG_ZVAL_INCREF(stat_nlink, stat_sb->st_nlink);
 		MAKE_LONG_ZVAL_INCREF(stat_uid, stat_sb->st_uid);
 		MAKE_LONG_ZVAL_INCREF(stat_gid, stat_sb->st_gid);
-#ifdef HAVE_ST_RDEV
+#ifdef HAVE_STRUCT_STAT_ST_RDEV
 		MAKE_LONG_ZVAL_INCREF(stat_rdev, stat_sb->st_rdev);
 #else
 		MAKE_LONG_ZVAL_INCREF(stat_rdev, -1);
@@ -560,12 +560,12 @@ static void phar_fancy_stat(struct stat *stat_sb, int type, zval *return_value T
 		MAKE_LONG_ZVAL_INCREF(stat_mtime, stat_sb->st_mtime);
 		MAKE_LONG_ZVAL_INCREF(stat_ctime, stat_sb->st_ctime);
 #endif
-#ifdef HAVE_ST_BLKSIZE
+#ifdef HAVE_STRUCT_STAT_ST_BLKSIZE
 		MAKE_LONG_ZVAL_INCREF(stat_blksize, stat_sb->st_blksize);
 #else
 		MAKE_LONG_ZVAL_INCREF(stat_blksize,-1);
 #endif
-#ifdef HAVE_ST_BLOCKS
+#ifdef HAVE_STRUCT_STAT_ST_BLOCKS
 		MAKE_LONG_ZVAL_INCREF(stat_blocks, stat_sb->st_blocks);
 #else
 		MAKE_LONG_ZVAL_INCREF(stat_blocks,-1);

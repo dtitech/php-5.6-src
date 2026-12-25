@@ -1,5 +1,5 @@
 dnl
-dnl $Id$ 
+dnl $Id$
 dnl
 
 PHP_ARG_WITH(curl, for cURL support,
@@ -48,19 +48,19 @@ if test "$PHP_CURL" != "no"; then
   PHP_ADD_INCLUDE($CURL_DIR/include)
   PHP_EVAL_LIBLINE($CURL_LIBS, CURL_SHARED_LIBADD)
   PHP_ADD_LIBRARY_WITH_PATH(curl, $CURL_DIR/$PHP_LIBDIR, CURL_SHARED_LIBADD)
-  
+
   AC_MSG_CHECKING([for SSL support in libcurl])
   CURL_SSL=`$CURL_CONFIG --feature | $EGREP SSL`
   if test "$CURL_SSL" = "SSL"; then
     AC_MSG_RESULT([yes])
     AC_DEFINE([HAVE_CURL_SSL], [1], [Have cURL with  SSL support])
-   
+
     save_CFLAGS="$CFLAGS"
     CFLAGS="`$CURL_CONFIG --cflags`"
-   
+
     AC_PROG_CPP
     AC_MSG_CHECKING([for openssl support in libcurl])
-    AC_TRY_RUN([
+    AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <string.h>
 #include <curl/curl.h>
 
@@ -76,7 +76,7 @@ int main(int argc, char *argv[])
   }
   return 1;
 }
-    ],[
+    ]])], [
       AC_MSG_RESULT([yes])
       AC_CHECK_HEADERS([openssl/crypto.h], [
         AC_DEFINE([HAVE_CURL_OPENSSL], [1], [Have cURL with OpenSSL support])
@@ -86,9 +86,9 @@ int main(int argc, char *argv[])
     ], [
       AC_MSG_RESULT([no])
     ])
-   
+
     AC_MSG_CHECKING([for gnutls support in libcurl])
-    AC_TRY_RUN([
+    AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <string.h>
 #include <curl/curl.h>
 
@@ -104,7 +104,7 @@ int main(int argc, char *argv[])
   }
   return 1;
 }
-], [
+    ]])], [
       AC_MSG_RESULT([yes])
       AC_CHECK_HEADER([gcrypt.h], [
         AC_DEFINE([HAVE_CURL_GNUTLS], [1], [Have cURL with GnuTLS support])
@@ -114,7 +114,7 @@ int main(int argc, char *argv[])
     ], [
       AC_MSG_RESULT([no])
     ])
-   
+
     CFLAGS="$save_CFLAGS"
   else
     AC_MSG_RESULT([no])

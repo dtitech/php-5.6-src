@@ -9,7 +9,7 @@ AC_CACHE_CHECK([for member fd in BUFF *],ac_cv_php_fd_in_buff,[
   else
     CPPFLAGS="$CPPFLAGS $APACHE_INCLUDE"
   fi
-  AC_TRY_COMPILE([#include <httpd.h>],[conn_rec *c; int fd = c->client->fd;],[
+  AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <httpd.h>]],[[conn_rec *c; int fd = c->client->fd;]])],[
     ac_cv_php_fd_in_buff=yes],[ac_cv_php_fd_in_buff=no],[ac_cv_php_fd_in_buff=no])
   CPPFLAGS=$save
 ])

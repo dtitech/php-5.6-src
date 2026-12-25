@@ -18,7 +18,6 @@ AC_PROG_RANLIB
 # Checks for libraries.
 
 # Checks for header files.
-AC_HEADER_STDC
 AC_CHECK_HEADERS([stdlib.h stddef.h assert.h])
 
 # Checks for typedefs, structures, and compiler characteristics.

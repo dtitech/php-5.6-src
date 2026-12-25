@@ -11,8 +11,7 @@ AC_CHECK_FUNCS( \
 ])
 
 AC_DEFUN([XMLRPC_HEADER_CHECKS],[
-AC_HEADER_STDC
-AC_CHECK_HEADERS(xmlparse.h xmltok.h stdlib.h strings.h string.h)
+AC_CHECK_HEADERS([xmlparse.h xmltok.h stdlib.h strings.h string.h])
 ])
 
 AC_DEFUN([XMLRPC_TYPE_CHECKS],[
@@ -25,7 +24,7 @@ AC_CHECK_SIZEOF(int, 4)
 AC_CHECK_SIZEOF(long, 4)
 AC_CHECK_SIZEOF(long long, 8)
 AC_TYPE_SIZE_T
-AC_HEADER_TIME
+AC_CHECK_HEADERS([sys/time.h])
 AC_TYPE_UID_T
 
 

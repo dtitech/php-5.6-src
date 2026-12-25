@@ -6,20 +6,21 @@ dnl
 
 AC_DEFUN([LIBZEND_CHECK_INT_TYPE],[
 AC_MSG_CHECKING(for $1)
-AC_TRY_COMPILE([
-#if HAVE_SYS_TYPES_H  
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#if HAVE_SYS_TYPES_H
 #include <sys/types.h>
 #endif
-#if HAVE_INTTYPES_H  
+#if HAVE_INTTYPES_H
 #include <inttypes.h>
 #elif HAVE_STDINT_H
 #include <stdint.h>
-#endif],
-[if (($1 *) 0)
+#endif
+]],[[
+if (($1 *) 0)
   return 0;
 if (sizeof ($1))
   return 0;
-],[
+]])],[
   AC_DEFINE_UNQUOTED([HAVE_]translit($1,a-z_-,A-Z__), 1,[Define if $1 type is present. ])
   AC_MSG_RESULT(yes)
 ], AC_MSG_RESULT(no)
@@ -30,7 +31,6 @@ AC_DEFUN([LIBZEND_BASIC_CHECKS],[
 
 AC_REQUIRE([AC_PROG_CC])
 AC_REQUIRE([AC_PROG_CC_C_O])
-AC_REQUIRE([AC_HEADER_STDC])
 
 dnl Ugly hack to get around a problem with gcc on AIX.
 if test "$CC" = "gcc" -a "$ac_cv_prog_cc_g" = "yes" -a \
@@ -40,11 +40,12 @@ fi
 
 dnl Hack to work around a Mac OS X cpp problem
 dnl Known versions needing this workaround are 5.3 and 5.4
-if test "$ac_cv_prog_gcc" = "yes" -a "`uname -s`" = "Rhapsody"; then
+AC_PROG_CC
+if test "x$GCC" = "xyes" -a "`uname -s`" = "Rhapsody"; then
         CPPFLAGS="$CPPFLAGS -traditional-cpp"
 fi
 
-AC_CHECK_HEADERS(
+AC_CHECK_HEADERS([
 inttypes.h \
 stdint.h \
 limits.h \
@@ -57,10 +58,9 @@ sys/time.h \
 signal.h \
 unix.h \
 stdlib.h \
-dlfcn.h)
+dlfcn.h])
 
 AC_TYPE_SIZE_T
-AC_TYPE_SIGNAL
 
 AC_DEFUN([LIBZEND_LIBDL_CHECKS],[
 AC_CHECK_LIB(dl, dlopen, [LIBS="-ldl $LIBS"])
@@ -106,7 +106,7 @@ ZEND_CHECK_FLOAT_PRECISION
 dnl test whether double cast to long preserves least significant bits
 AC_MSG_CHECKING(whether double cast to long preserves least significant bits)
 
-AC_TRY_RUN([
+AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <stdlib.h>
 #include <limits.h>
 
@@ -127,15 +127,15 @@ int main()
 	}
 	exit(1);
 }
-], [
+  ]])], [
   AC_DEFINE([ZEND_DVAL_TO_LVAL_CAST_OK], 1, [Define if double cast to long preserves least significant bits])
   AC_MSG_RESULT(yes)
-], [
+  ], [
   AC_MSG_RESULT(no)
-], [
+  ], [
   AC_MSG_RESULT(no)
 ])
-	
+
 ])
 
 AC_DEFUN([LIBZEND_ENABLE_DEBUG],[
@@ -244,7 +244,7 @@ dnl test and set the alignment define for ZEND_MM
 dnl this also does the logarithmic test for ZEND_MM.
 AC_MSG_CHECKING(for MM alignment and log values)
 
-AC_TRY_RUN([
+AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -260,9 +260,9 @@ typedef union _mm_align_test {
 #define ZEND_MM_ALIGNMENT (sizeof(mm_align_test))
 #endif
 
-int main()
+int main(void)
 {
-  int i = ZEND_MM_ALIGNMENT < 4 ? 4 : ZEND_MM_ALIGNMENT;
+  size_t i = ZEND_MM_ALIGNMENT;
   int zeros = 0;
   FILE *fp;
 
@@ -272,19 +272,26 @@ int main()
   }
 
   fp = fopen("conftest.zend", "w");
-  fprintf(fp, "%d %d\n", ZEND_MM_ALIGNMENT < 4 ? 4 : ZEND_MM_ALIGNMENT, zeros);  
+  fprintf(fp, "%zu %d\n",
+    ZEND_MM_ALIGNMENT, zeros);
   fclose(fp);
 
-  exit(0);
+  return 0;
 }
-], [
-  LIBZEND_MM_ALIGN=`cat conftest.zend | cut -d ' ' -f 1`
-  LIBZEND_MM_ALIGN_LOG2=`cat conftest.zend | cut -d ' ' -f 2`
-  AC_DEFINE_UNQUOTED(ZEND_MM_ALIGNMENT, $LIBZEND_MM_ALIGN, [ ])
-  AC_DEFINE_UNQUOTED(ZEND_MM_ALIGNMENT_LOG2, $LIBZEND_MM_ALIGN_LOG2, [ ]) 
-], [], [
-  dnl cross-compile needs something here
-  LIBZEND_MM_ALIGN=8
+]])],
+  [php_cv_align_mm=$(cat conftest.zend)],
+  [php_cv_align_mm=failed],
+  [php_cv_align_mm="(size_t)8 (size_t)3 0"])
+AS_VAR_IF([php_cv_align_mm], [failed],
+  [AC_MSG_FAILURE([ZEND_MM alignment defines failed.])],
+  [zend_mm_alignment=$(echo $php_cv_align_mm | cut -d ' ' -f 1)
+  zend_mm_alignment_log2=$(echo $php_cv_align_mm | cut -d ' ' -f 2)
+  AC_DEFINE_UNQUOTED([ZEND_MM_ALIGNMENT],
+    [$zend_mm_alignment],
+    [Number of bytes for the ZEND_MM alignment.])
+  AC_DEFINE_UNQUOTED([ZEND_MM_ALIGNMENT_LOG2],
+    [$zend_mm_alignment_log2],
+    [Number of bytes for the logarithmic ZEND_MM alignment.])
 ])
 
 AC_MSG_RESULT(done)
@@ -292,7 +299,7 @@ AC_MSG_RESULT(done)
 dnl test for memory allocation using mmap(MAP_ANON)
 AC_MSG_CHECKING(for memory allocation using mmap(MAP_ANON))
 
-AC_TRY_RUN([
+AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <fcntl.h>
@@ -324,12 +331,12 @@ int main()
 	}
 	return 0;
 }
-], [
+  ]])], [
   AC_DEFINE([HAVE_MEM_MMAP_ANON], 1, [Define if the target system has support for memory allocation using mmap(MAP_ANON)])
   AC_MSG_RESULT(yes)
-], [
+  ], [
   AC_MSG_RESULT(no)
-], [
+  ], [
   dnl cross-compile needs something here
   AC_MSG_RESULT(no)
 ])
@@ -337,7 +344,7 @@ int main()
 dnl test for memory allocation using mmap("/dev/zero")
 AC_MSG_CHECKING(for memory allocation using mmap("/dev/zero"))
 
-AC_TRY_RUN([
+AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <sys/types.h>
 #include <sys/stat.h>
 #if HAVE_UNISTD_H
@@ -382,12 +389,12 @@ int main()
 	}
 	return 0;
 }
-], [
+  ]])], [
   AC_DEFINE([HAVE_MEM_MMAP_ZERO], 1, [Define if the target system has support for memory allocation using mmap("/dev/zero")])
   AC_MSG_RESULT(yes)
-], [
+  ], [
   AC_MSG_RESULT(no)
-], [
+  ], [
   dnl cross-compile needs something here
   AC_MSG_RESULT(no)
 ])

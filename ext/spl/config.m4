@@ -4,15 +4,16 @@ dnl config.m4 for extension SPL
   AC_MSG_CHECKING(whether zend_object_value is packed)
   old_CPPFLAGS=$CPPFLAGS
   CPPFLAGS="$INCLUDES -I$abs_srcdir $CPPFLAGS"
-  AC_TRY_RUN([
+  AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include "Zend/zend_types.h"
+
 int main(int argc, char **argv) {
 	return ((sizeof(zend_object_handle) + sizeof(zend_object_handlers*)) == sizeof(zend_object_value)) ? 0 : 1;
 }
-  ], [
+  ]])], [
     ac_result=1
     AC_MSG_RESULT(yes)
-  ],[
+  ], [
     ac_result=0
     AC_MSG_RESULT(no)
   ], [

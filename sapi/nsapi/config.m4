@@ -13,13 +13,19 @@ if test "$PHP_NSAPI" != "no"; then
   if test -d $PHP_NSAPI/include ; then
     NSAPI_INC_DIR="$PHP_NSAPI/include"
     AC_MSG_RESULT([Netscape 3.x / Sun 7.x style])
-    AC_CHECK_HEADERS([$NSAPI_INC_DIR/nsapi.h])
+    ac_save_CPPFLAGS=$CPPFLAGS
+    CPPFLAGS="$CPPFLAGS -I$NSAPI_INC_DIR"
+    AC_CHECK_HEADERS([nsapi.h])
+    CPPFLAGS=$ac_save_CPPFLAGS
     NSAPI_INCLUDE="-I$NSAPI_INC_DIR"
   fi
   if test -d $PHP_NSAPI/plugins/include ; then
     NSAPI_INC_DIR="$PHP_NSAPI/plugins/include"
     AC_MSG_RESULT([iPlanet 4.x / Sun 6.x style])
-    AC_CHECK_HEADERS([$NSAPI_INC_DIR/nsapi.h])
+    ac_save_CPPFLAGS=$CPPFLAGS
+    CPPFLAGS="$CPPFLAGS -I$NSAPI_INC_DIR"
+    AC_CHECK_HEADERS([nsapi.h])
+    CPPFLAGS=$ac_save_CPPFLAGS
     NSAPI_INCLUDE="$NSAPI_INCLUDE -I$NSAPI_INC_DIR"
   fi
   if test -z "$NSAPI_INCLUDE"; then
